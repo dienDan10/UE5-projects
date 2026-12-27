@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "unreal-engine": {
+      "type": "http",
+      "url": "http://127.0.0.1:3000/mcp",
+      "headers": {
+        "X-MCP-Capability-Token": "d44c3fa0ec37f148a4170a2441639c0edf3e2fd000f20d48a3673219240b8627"
+      }
+    }
+  }
+}
