@@ -27,7 +27,15 @@ public:
 	void PlayerDestroyed(AActor* destroyedActor);
 
 private:
+	void onGameOverTimeout();
+
+private:
 	int32 ActiveTowers;
 
 	TWeakObjectPtr<ATank> PlayerTank;
+
+	UPROPERTY(EditAnywhere)
+	float GameOverDelay = 3.0f;
+
+	bool IsVictory = false;
 };

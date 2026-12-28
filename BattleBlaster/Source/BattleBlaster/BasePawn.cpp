@@ -32,7 +32,7 @@ EPawnTeam ABasePawn::GetTeam() const
 
 void ABasePawn::HandleDestruction()
 {
-	UE_LOG(LogTemp, Display, TEXT("Base Pawn Destroyed"));
+	//UE_LOG(LogTemp, Display, TEXT("Base Pawn Destroyed"));
 }
 
 void ABasePawn::Fire()

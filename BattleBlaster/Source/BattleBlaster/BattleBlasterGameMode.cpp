@@ -5,6 +5,7 @@
 #include "Kismet/GameplayStatics.h"
 #include "Tower.h"
 #include "Tank.h"
+#include "Engine/TimerHandle.h"
 
 void ABattleBlasterGameMode::BeginPlay()
 {
@@ -27,14 +28,38 @@ ATank* ABattleBlasterGameMode::GetPlayerTank() const
 
 void ABattleBlasterGameMode::PlayerDestroyed(AActor* destroyedActor)
 {
+	bool isGameOver = false;
 	if (destroyedActor == PlayerTank) {
 		PlayerTank->HandleDestruction();
+		isGameOver = true;
 	}
-	else if (destroyedActor == Cast<ATower>(destroyedActor)) {
+	else if (ATower* tower = Cast<ATower>(destroyedActor)) {
 		Cast<ATower>(destroyedActor)->HandleDestruction();
 		ActiveTowers--;
 		if (ActiveTowers == 0) {
-			UE_LOG(LogTemp, Display, TEXT("All tower destroyed, you win!"));
+			isGameOver = true;
+			IsVictory = true;
 		}
+	}
+
+	if (isGameOver) {
+		FTimerHandle GameOverDelayTimer;
+		GetWorldTimerManager().SetTimer(GameOverDelayTimer, this,
+			&ABattleBlasterGameMode::onGameOverTimeout, GameOverDelay, false);
+	}
+}
+
+void ABattleBlasterGameMode::onGameOverTimeout()
+{
+	//UE_LOG(LogTemp, Display, TEXT("Game over timer time out"));
+	/*FString CurrentLevelName = UGameplayStatics::GetCurrentLevelName(GetWorld());
+	UGameplayStatics::OpenLevel(GetWorld(), *CurrentLevelName);*/
+
+	if (IsVictory) {
+		// load next level
+	}
+	else {
+		// reload level
+
 	}
 }

@@ -112,7 +112,7 @@ void ATank::HandleDestruction()
 	SetActorTickEnabled(false);
 	SetPlayerControlEnable(false);
 	IsAlive = false;
-	UE_LOG(LogTemp, Display, TEXT("Tank Destroyed!"));
+	//UE_LOG(LogTemp, Display, TEXT("Tank Destroyed!"));
 }
 
 bool ATank::IsPlayerAlive() const
