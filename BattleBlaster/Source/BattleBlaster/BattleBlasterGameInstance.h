@@ -15,6 +15,16 @@ class BATTLEBLASTER_API UBattleBlasterGameInstance : public UGameInstance
 	GENERATED_BODY()
 
 public:
+	void LoadNextLevel();
+
+	void RestartCurrentLevel();
+
+	void RestartGame();
+
+private:
+	void ChangeLevel(int32 Index);
+
+private:
 	UPROPERTY(EditAnywhere)
 	int32 LastLevelIndex = 3;
 

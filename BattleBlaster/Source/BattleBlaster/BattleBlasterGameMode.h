@@ -7,6 +7,7 @@
 #include "BattleBlasterGameMode.generated.h"
 
 class ATank;
+struct FTimerHandle;
 /**
  *
  */
@@ -29,6 +30,8 @@ public:
 private:
 	void onGameOverTimeout();
 
+	void onCountDownTimerTimeout();
+
 private:
 	int32 ActiveTowers;
 
@@ -38,4 +41,11 @@ private:
 	float GameOverDelay = 3.0f;
 
 	bool IsVictory = false;
+
+	UPROPERTY(EditAnyWhere)
+	int32 CountDownDelay = 3;
+
+	int32 CountDownSeconds;
+
+	FTimerHandle CountDownTimerHandle;
 };

@@ -29,6 +29,7 @@ void ATank::BeginPlay()
 	// initialize variables
 	ProjectileDamage = 30.0f;
 	PlayerController = Cast<APlayerController>(Controller);
+	SetPlayerControlEnable(false);
 
 	if (auto* GM = GetWorld()->GetAuthGameMode<ABattleBlasterGameMode>()) {
 		GM->SetPlayerTank(this);

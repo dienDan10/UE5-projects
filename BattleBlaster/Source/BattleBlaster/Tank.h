@@ -39,6 +39,8 @@ public:
 	void HandleDestruction() override;
 
 	bool IsPlayerAlive() const;
+
+	void SetPlayerControlEnable(bool enable);
 private:
 	void RegisterInputMappingContextToEnhancedInputSubsystem() const;
 
@@ -46,7 +48,6 @@ private:
 
 	void RotateTurret() const;
 
-	void SetPlayerControlEnable(bool enable);
 
 private:
 	UPROPERTY(EditAnywhere, Category = "Input")

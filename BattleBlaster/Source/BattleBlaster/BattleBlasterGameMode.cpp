@@ -6,6 +6,7 @@
 #include "Tower.h"
 #include "Tank.h"
 #include "Engine/TimerHandle.h"
+#include "BattleBlasterGameInstance.h"
 
 void ABattleBlasterGameMode::BeginPlay()
 {
@@ -14,6 +15,21 @@ void ABattleBlasterGameMode::BeginPlay()
 	TArray<AActor*> Towers;
 	UGameplayStatics::GetAllActorsOfClass(GetWorld(), ATower::StaticClass(), Towers);
 	ActiveTowers = Towers.Num();
+
+	CountDownSeconds = CountDownDelay;
+
+	GetWorldTimerManager().SetTimer(CountDownTimerHandle, this,
+		&ABattleBlasterGameMode::onCountDownTimerTimeout, 1.0f, true);
+}
+
+void ABattleBlasterGameMode::onCountDownTimerTimeout()
+{
+	CountDownSeconds--;
+
+	if (CountDownSeconds <= 0) {
+		PlayerTank->SetPlayerControlEnable(true);
+		GetWorldTimerManager().ClearTimer(CountDownTimerHandle);
+	}
 }
 
 void ABattleBlasterGameMode::SetPlayerTank(ATank* Tank)
@@ -55,11 +71,15 @@ void ABattleBlasterGameMode::onGameOverTimeout()
 	/*FString CurrentLevelName = UGameplayStatics::GetCurrentLevelName(GetWorld());
 	UGameplayStatics::OpenLevel(GetWorld(), *CurrentLevelName);*/
 
-	if (IsVictory) {
-		// load next level
+	if (const auto GI = Cast<UBattleBlasterGameInstance>(GetGameInstance())) {
+		if (IsVictory) {
+			// load next level
+			GI->LoadNextLevel();
+		}
+		else {
+			// reload level
+			GI->RestartCurrentLevel();
+		}
 	}
-	else {
-		// reload level
 
-	}
 }
