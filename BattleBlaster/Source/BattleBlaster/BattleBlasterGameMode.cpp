@@ -7,6 +7,8 @@
 #include "Tank.h"
 #include "Engine/TimerHandle.h"
 #include "BattleBlasterGameInstance.h"
+#include "ScreenMessage.h"
+#include "ScreenMessage.h"
 
 void ABattleBlasterGameMode::BeginPlay()
 {
@@ -16,8 +18,17 @@ void ABattleBlasterGameMode::BeginPlay()
 	UGameplayStatics::GetAllActorsOfClass(GetWorld(), ATower::StaticClass(), Towers);
 	ActiveTowers = Towers.Num();
 
-	CountDownSeconds = CountDownDelay;
+	if (APlayerController* playerController =
+		UGameplayStatics::GetPlayerController(GetWorld(), 0)) {
 
+		if (ScreenMessageWidget =
+			CreateWidget<UScreenMessage>(playerController, ScreenMessageClass)) {
+			ScreenMessageWidget->AddToPlayerScreen();
+			ScreenMessageWidget->SetMessageText("Get Ready!");
+		}
+	}
+
+	CountDownSeconds = CountDownDelay;
 	GetWorldTimerManager().SetTimer(CountDownTimerHandle, this,
 		&ABattleBlasterGameMode::onCountDownTimerTimeout, 1.0f, true);
 }
@@ -29,7 +40,20 @@ void ABattleBlasterGameMode::onCountDownTimerTimeout()
 	if (CountDownSeconds <= 0) {
 		PlayerTank->SetPlayerControlEnable(true);
 		GetWorldTimerManager().ClearTimer(CountDownTimerHandle);
+
+		ScreenMessageWidget->SetMessageText(FString("Play"));
+		FTimerHandle playTextTimer;
+		TWeakObjectPtr<ABattleBlasterGameMode> WeakThis(this);
+		GetWorldTimerManager().SetTimer(playTextTimer, [WeakThis]() {
+			if (WeakThis.IsValid() && WeakThis->ScreenMessageWidget) {
+				WeakThis->ScreenMessageWidget->SetVisibility(ESlateVisibility::Hidden);
+			}
+			}, 1.0f, false);
 	}
+	else {
+		ScreenMessageWidget->SetMessageText(FString::FromInt(CountDownSeconds));
+	}
+
 }
 
 void ABattleBlasterGameMode::SetPlayerTank(ATank* Tank)
@@ -62,6 +86,10 @@ void ABattleBlasterGameMode::PlayerDestroyed(AActor* destroyedActor)
 		FTimerHandle GameOverDelayTimer;
 		GetWorldTimerManager().SetTimer(GameOverDelayTimer, this,
 			&ABattleBlasterGameMode::onGameOverTimeout, GameOverDelay, false);
+
+		FString GameOverMessage = IsVictory ? "You win" : "You lost";
+		ScreenMessageWidget->SetVisibility(ESlateVisibility::Visible);
+		ScreenMessageWidget->SetMessageText(GameOverMessage);
 	}
 }
 

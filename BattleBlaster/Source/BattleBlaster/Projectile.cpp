@@ -5,6 +5,9 @@
 #include "GameFramework/ProjectileMovementComponent.h"
 #include "HealthComponent.h"
 #include "Kismet/GameplayStatics.h"
+#include "NiagaraFunctionLibrary.h"
+#include "NiagaraComponent.h"
+
 
 // Sets default values
 AProjectile::AProjectile()
@@ -14,7 +17,9 @@ AProjectile::AProjectile()
 
 	ProjectileMesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("Projectile Mesh"));
 	ProjectileMovementComp = CreateDefaultSubobject<UProjectileMovementComponent>(TEXT("Projectile Movement Component"));
+	TrailParticle = CreateDefaultSubobject<UNiagaraComponent>(TEXT("Trail Particle"));
 	SetRootComponent(ProjectileMesh);
+	TrailParticle->SetupAttachment(RootComponent);
 
 	ProjectileMovementComp->InitialSpeed = 2000.0f;
 	ProjectileMovementComp->MaxSpeed = 2000.0f;
@@ -33,6 +38,10 @@ void AProjectile::BeginPlay()
 	}
 
 	ProjectileMesh->OnComponentHit.AddDynamic(this, &AProjectile::OnHit);
+
+	if (LaunchSound) {
+		UGameplayStatics::PlaySoundAtLocation(GetWorld(), LaunchSound, GetActorLocation());
+	}
 }
 
 // Called every frame
@@ -48,6 +57,21 @@ void AProjectile::OnHit(UPrimitiveComponent* HitComponent, AActor* OtherActor,
 	if (AActor* owner = GetOwner()) {
 		UGameplayStatics::ApplyDamage(OtherActor, Damage,
 			owner->GetInstigatorController(), this, UDamageType::StaticClass());
+
+		if (HitParticles) {
+			UNiagaraFunctionLibrary::SpawnSystemAtLocation(GetWorld(), HitParticles,
+				GetActorLocation(), GetActorRotation());
+		}
+
+		if (HitSound) {
+			UGameplayStatics::PlaySoundAtLocation(GetWorld(), HitSound, GetActorLocation());
+		}
+
+		if (HitCameraShakeClass) {
+			if (auto* PlayerController =
+				UGameplayStatics::GetPlayerController(GetWorld(), 0))
+				PlayerController->ClientStartCameraShake(HitCameraShakeClass);
+		}
 	}
 
 	//if (ABasePawn* hitActor = Cast<ABasePawn>(OtherActor)) {

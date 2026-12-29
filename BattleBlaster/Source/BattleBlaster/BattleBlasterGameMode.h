@@ -8,6 +8,7 @@
 
 class ATank;
 struct FTimerHandle;
+class UScreenMessage;
 /**
  *
  */
@@ -48,4 +49,9 @@ private:
 	int32 CountDownSeconds;
 
 	FTimerHandle CountDownTimerHandle;
+
+	UPROPERTY(EditAnywhere)
+	TSubclassOf<UScreenMessage> ScreenMessageClass;
+
+	TObjectPtr<UScreenMessage> ScreenMessageWidget;
 };

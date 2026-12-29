@@ -9,6 +9,7 @@
 #include "BasePawn.generated.h"
 
 class AProjectile;
+class UNiagaraSystem;
 
 UENUM(BlueprintType)
 enum class EPawnTeam : uint8
@@ -54,5 +55,14 @@ protected:
 	EPawnTeam Team = EPawnTeam::Neutral;
 
 	UPROPERTY(EditAnywhere)
+	TObjectPtr<UNiagaraSystem> DeathEffect;
+
+	UPROPERTY(EditAnywhere)
 	float ProjectileDamage;
+
+	UPROPERTY(EditAnywhere)
+	TObjectPtr<USoundBase> ExplodeSound;
+
+	UPROPERTY(EditAnywhere)
+	TSubclassOf<UCameraShakeBase> DeathCameraShakeClass;
 };

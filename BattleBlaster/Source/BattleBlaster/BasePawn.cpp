@@ -3,6 +3,8 @@
 
 #include "BasePawn.h"
 #include "Projectile.h"
+#include "NiagaraFunctionLibrary.h"
+#include "Kismet/GameplayStatics.h"
 
 // Sets default values
 ABasePawn::ABasePawn()
@@ -32,6 +34,22 @@ EPawnTeam ABasePawn::GetTeam() const
 
 void ABasePawn::HandleDestruction()
 {
+	if (DeathEffect) {
+
+		UNiagaraFunctionLibrary::SpawnSystemAtLocation(GetWorld(), DeathEffect,
+			GetActorLocation(), GetActorRotation());
+	}
+
+	if (ExplodeSound) {
+
+		UGameplayStatics::PlaySoundAtLocation(GetWorld(), ExplodeSound, GetActorLocation());
+	}
+
+	if (DeathCameraShakeClass) {
+		if (auto* PlayerController = UGameplayStatics::GetPlayerController(GetWorld(), 0)) {
+			PlayerController->ClientStartCameraShake(DeathCameraShakeClass);
+		}
+	}
 	//UE_LOG(LogTemp, Display, TEXT("Base Pawn Destroyed"));
 }
 
@@ -46,5 +64,6 @@ void ABasePawn::Fire()
 	AProjectile* projectile = GetWorld()->SpawnActor<AProjectile>(ProjectileClass, spawnLocation, spawnRotation, params);
 	projectile->SetDamage(ProjectileDamage);
 }
+
 
 

@@ -5,8 +5,11 @@
 #include "CoreMinimal.h"
 #include "GameFramework/Actor.h"
 #include "BasePawn.h"
+
 #include "Projectile.generated.h"
 
+class UNiagaraSystem;
+class UNiagaraComponent;
 class UProjectileMovementComponent;
 UCLASS()
 class BATTLEBLASTER_API AProjectile : public AActor
@@ -46,4 +49,19 @@ private:
 	float Damage = 25.0f;
 
 	EPawnTeam Team = EPawnTeam::Neutral;
+
+	UPROPERTY(VisibleAnywhere)
+	TObjectPtr<UNiagaraComponent> TrailParticle;
+
+	UPROPERTY(EditAnywhere)
+	TObjectPtr<UNiagaraSystem> HitParticles;
+
+	UPROPERTY(EditAnywhere)
+	TObjectPtr<USoundBase> LaunchSound;
+
+	UPROPERTY(EditAnywhere)
+	TObjectPtr<USoundBase> HitSound;
+
+	UPROPERTY(EditAnywhere)
+	TSubclassOf<UCameraShakeBase> HitCameraShakeClass;
 };

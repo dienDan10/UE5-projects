@@ -2,7 +2,7 @@
 
 
 #include "BattleBlasterGameInstance.h"
-#include "Kismet//GameplayStatics.h"
+#include "Kismet/GameplayStatics.h"
 
 void UBattleBlasterGameInstance::ChangeLevel(int32 Index)
 {
